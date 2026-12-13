@@ -1,0 +1,440 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+<title>31 Days 31 Letters</title>
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link href="https://fonts.googleapis.com/css2?family=Great+Vibes&family=Cormorant+Garamond:ital,wght@0,400;0,600;1,400&display=swap" rel="stylesheet">
+<style>
+  :root { --red:#b3202a; --green:#1d5c3a; --gold:#f2c14e; --paper:#fdf6e3; --ink:#3b2a20; }
+  * { box-sizing: border-box; }
+  html, body { margin:0; min-height:100%; }
+  body {
+    font-family: Georgia, "Times New Roman", serif;
+    color: #fff;
+    background: radial-gradient(ellipse at top, #235f3f 0%, #0f2e1f 60%, #08180f 100%);
+    overflow-x: hidden;
+    padding: 0 0 60px;
+  }
+  #snow { position: fixed; inset: 0; pointer-events: none; z-index: 0; }
+  .lights {
+    position: relative; z-index: 1; height: 40px; display: flex; justify-content: space-around; align-items: flex-start;
+    background: linear-gradient(#0a1f14, transparent);
+  }
+  .lights span {
+    width: 14px; height: 14px; border-radius: 50%; margin-top: 10px;
+    box-shadow: 0 0 10px currentColor; animation: blink 1.6s infinite alternate;
+  }
+  .lights span:nth-child(4n+1){ color:#ff4d4d; background:#ff4d4d; }
+  .lights span:nth-child(4n+2){ color:#ffd84d; background:#ffd84d; animation-delay:.3s; }
+  .lights span:nth-child(4n+3){ color:#4dff88; background:#4dff88; animation-delay:.6s; }
+  .lights span:nth-child(4n+4){ color:#4da6ff; background:#4da6ff; animation-delay:.9s; }
+  @keyframes blink { from { opacity:.35; } to { opacity:1; } }
+
+  header { position: relative; z-index: 1; text-align: center; padding: 30px 16px 10px; }
+  h1 {
+    font-size: clamp(2.6rem, 9vw, 5.5rem); margin: 0; line-height: 1.05;
+    color: var(--gold); text-shadow: 0 3px 0 var(--red), 0 0 24px rgba(242,193,78,.45);
+    letter-spacing: 1px;
+  }
+  h1 small { display:block; font-size: .42em; color:#ffe9b0; text-shadow:none; letter-spacing:3px; margin-top:8px; }
+  .sub { font-style: italic; color:#d8efe0; margin-top: 14px; font-size: 1.05rem; }
+
+  main {
+    position: relative; z-index: 1; max-width: 1100px; margin: 30px auto 0; padding: 0 16px;
+    display: grid; grid-template-columns: repeat(auto-fill, minmax(150px, 1fr)); gap: 26px 20px;
+  }
+
+  .env {
+    position: relative; height: 110px; border: 0; padding: 0; cursor: pointer;
+    background: none; font: inherit; color: inherit; perspective: 600px;
+  }
+  .env .body {
+    position: absolute; inset: 0; border-radius: 8px;
+    background: linear-gradient(160deg, #fff8e6, #efe0bd);
+    box-shadow: 0 8px 18px rgba(0,0,0,.35), inset 0 0 0 3px var(--red);
+    transition: transform .3s;
+  }
+  .env .flap {
+    position: absolute; left: 0; right: 0; top: 0; height: 55%;
+    background: linear-gradient(#c9302c, #8f1a20); border-radius: 8px 8px 0 0;
+    clip-path: polygon(0 0, 100% 0, 50% 100%);
+    transform-origin: top center; transition: transform .6s ease, z-index 0s .3s; z-index: 2;
+  }
+  .env .deco {
+    position: absolute; top: -14px; right: -10px; font-size: 1.8rem; z-index: 3;
+    filter: drop-shadow(0 2px 2px rgba(0,0,0,.4)); transform: rotate(12deg);
+  }
+  .env .label {
+    position: absolute; bottom: 10px; left: 0; right: 0; text-align:center; z-index: 3;
+    color: var(--red); font-weight: bold; font-size: 1.05rem; letter-spacing: 1px;
+  }
+  .env:hover .body { transform: translateY(-5px) rotate(-1deg); }
+  .env:hover .flap { transform: rotateX(-8deg); }
+  .env.opened .flap { transform: rotateX(180deg); z-index: 0; }
+  .env:focus-visible { outline: 3px solid var(--gold); outline-offset: 4px; border-radius: 8px; }
+
+  /* Modal letter */
+  #modal {
+    position: fixed; inset: 0; display: none; align-items: center; justify-content: center;
+    background: rgba(5,20,12,.7); z-index: 20; padding: 16px;
+  }
+  #modal.show { display: flex; animation: fadeIn .4s ease; }
+  @keyframes fadeIn { from { opacity: 0; } to { opacity: 1; } }
+  .paper {
+    position: relative; max-width: 620px; width: 100%; max-height: 88vh; overflow-y: auto;
+    background: var(--paper); color: var(--ink); padding: 34px 30px 30px; border-radius: 6px;
+    box-shadow: 0 20px 50px rgba(0,0,0,.5);
+    background-image: repeating-linear-gradient(transparent 0 31px, rgba(179,32,42,.08) 31px 32px);
+    animation: rise .6s cubic-bezier(.2,.9,.3,1.2);
+  }
+  @keyframes rise { from { transform: translateY(40px) scale(.95); opacity: 0; } to { transform: none; opacity: 1; } }
+  .paper::before, .paper::after { content:"🎄"; position:absolute; font-size: 1.6rem; top: 10px; }
+  .paper::before { left: 12px; } .paper::after { right: 12px; }
+  .paper .title { color: var(--red); font-size: 1.5rem; margin: 0 0 4px; }
+  .paper .date { color: var(--green); font-style: italic; margin-bottom: 18px; font-size: .95rem; }
+  .paper .dear { font-size: 1.15rem; margin-bottom: 12px; font-weight: bold; }
+  .paper .text { font-size: 1.05rem; line-height: 1.7; white-space: pre-line; }
+  .paper .text a { color: var(--red); font-weight: bold; word-break: break-all; }
+  .song { display: flex; align-items: center; gap: 12px; margin: 10px 0; text-decoration: none; color: var(--ink); white-space: normal; }
+  .song img { width: 130px; height: 73px; object-fit: cover; border-radius: 6px; box-shadow: 0 3px 8px rgba(0,0,0,.3); flex-shrink: 0; }
+  .song span { font-weight: bold; line-height: 1.3; }
+  .paper .sign { margin-top: 18px; font-size: 1.05rem; line-height: 1.5; }
+  .close {
+    position: sticky; top: 0; float: right; background: var(--red); color: #fff; border: 0;
+    width: 36px; height: 36px; border-radius: 50%; font-size: 1.2rem; cursor: pointer; z-index: 2;
+  }
+
+  /* Opening effect */
+  #fx { position: fixed; inset: 0; pointer-events: none; z-index: 30; }
+  .flash { position: fixed; inset: 0; background: radial-gradient(circle, rgba(255,240,200,.5), transparent 70%); opacity: 0; pointer-events: none; z-index: 29; }
+  .flash.go { animation: flash 1.2s ease-out; }
+  @keyframes flash { 0% { opacity: 0; } 15% { opacity: 1; } 100% { opacity: 0; } }
+
+  footer { text-align:center; margin-top: 40px; color:#bfe3cd; font-style:italic; position:relative; z-index:1; }
+  /* ===== Romantic Christmas theme ===== */
+  :root { --red:#9b1c3a; --green:#2e5e46; --gold:#e8c27a; --paper:#fff7f0; --ink:#4a2630; }
+  body {
+    font-family: 'Cormorant Garamond', Georgia, serif; font-size: 1.1rem;
+    background: radial-gradient(ellipse at 50% 0%, #8c2540 0%, #4a1528 45%, #1d1020 100%);
+  }
+  h1 {
+    font-family: 'Great Vibes', cursive; font-weight: normal; font-size: clamp(3.6rem, 11vw, 7.5rem);
+    color: #ffe2b8; letter-spacing: 0; line-height: 1;
+    text-shadow: 0 0 18px rgba(255,150,170,.6), 0 3px 0 #9b1c3a;
+  }
+  h1 small {
+    font-family: 'Cormorant Garamond', serif; font-size: .3em; letter-spacing: 6px; text-transform: uppercase;
+    color: #f5c7a0; text-shadow: none; margin-top: 12px;
+  }
+  .sub { font-size: 1.3rem; color: #f6d6d9; font-style: italic; }
+  .env .body {
+    background: linear-gradient(160deg, #fffaf3, #f6e4e0);
+    box-shadow: 0 10px 24px rgba(0,0,0,.45), inset 0 0 0 2px #d4a54a, inset 0 0 0 5px #fffaf3, inset 0 0 0 6px rgba(212,165,74,.5);
+  }
+  .env .flap { background: linear-gradient(#e0657a, #a22a48); }
+  .env .label { color: #7a1830; font-family: 'Great Vibes', cursive; font-size: 1.7rem; font-weight: normal; letter-spacing: 0; bottom: 4px; }
+  .env .deco { font-size: 1.7rem; top: -16px; right: -12px; }
+  .paper {
+    background: #fffaf4; background-image: none;
+    border: 2px solid #d4a54a; color: var(--ink);
+  }
+  .paper::before, .paper::after { content: "🌹"; }
+  .paper .title { font-family: 'Great Vibes', cursive; font-weight: normal; font-size: 2.8rem; color: #9b1c3a; }
+  .paper .date { font-size: 1.05rem; color: #8c5a64; }
+  .paper .dear { font-family: 'Great Vibes', cursive; font-weight: normal; font-size: 2.2rem; color: #9b1c3a; }
+  .paper .text { font-size: 1.22rem; line-height: 1.75; }
+  .paper .sign { font-family: 'Great Vibes', cursive; font-size: 2rem; color: #9b1c3a; line-height: 1.2; }
+  #modal { background: #3a1222; }
+  .close { background: #9b1c3a; }
+  .song span { font-family: 'Cormorant Garamond', serif; font-size: 1.2rem; }
+  .song img { border: 2px solid #d4a54a; }
+  footer { font-family: 'Great Vibes', cursive; font-size: 1.8rem; color: #f5c7a0; }
+</style>
+</head>
+<body>
+<canvas id="snow"></canvas>
+<div class="lights" aria-hidden="true"><span></span><span></span><span></span><span></span><span></span><span></span><span></span><span></span><span></span><span></span><span></span><span></span><span></span><span></span><span></span><span></span><span></span><span></span></div>
+
+<header>
+  <h1>31 Days<small>31 Letters</small></h1>
+  <p class="sub">Thirty-one letters, one for every day of December. Open one each day, my love.</p>
+</header>
+
+<main id="grid"></main>
+
+<footer>Made with love this December 🎄</footer>
+
+<div class="flash" id="flash"></div>
+<canvas id="fx"></canvas>
+
+<div id="modal" role="dialog" aria-modal="true" aria-labelledby="ltitle">
+  <div class="paper" id="paper">
+    <button class="close" id="close" aria-label="Close letter">×</button>
+    <h2 class="title" id="ltitle"></h2>
+    <div class="date" id="ldate"></div>
+    <div class="dear">Dear San,</div>
+    <div class="text" id="ltext"></div>
+    <div class="sign">Love,<br>Yassin</div>
+  </div>
+</div>
+
+<script>
+/* ============ YOUR LETTERS ============
+   Days 1 to 15 are filled in. For day 16 onward, replace the placeholder
+   text in the matching entry with your letter body (no "Dear San" or signature needed). */
+const LETTERS = [
+  { t: "The first time", d: "1/12/2026", b: `You’re reading this on 31st of December probably at night. What’s this? you’re asking, I sat and thought with myself how I can end this year right, and thought that ill write you 31 letters for everyday of the month and give it to u , I hope u like it !
+
+For the first letter id like to start with how we knew each other , last year like these days we both were numb , hurt and reached a point were we just lived to pass the days until we found each other with the most random way possible… the unspoken event. From this day everything changed for both of us. I was cold and weird ,but something that I didn’t expect happened, you managed to change this broke into my head and changed everything to the best way possible and no one has ever had the ability to do that ever. U brought out the good in me and somehow you took it all I couldn’t even give it to someone else and I love that. I couldn’t thank u more for that u don’t get it.` },
+
+  { t: "Your laugh", d: "2/12/2026", b: `I was just thinking about your laugh today,and how it makes my day better every time I hear it . That’s why I decided to call this letter your laugh, whenever I hear your laugh my mind melts, my brain stops working and all I can think of is how I can always leave u smiling and never upset and when I ever I see u crying or upset my heart breaks to pieces and start thinking how could I bring your smile back . Whenever I see u smile my heart claps literally out of no where . never ya san stop smiling nor laughing wallah , I love your smile so bad. Literally whenever you’re talking and smiling I zone out and look at ur smile.` },
+
+  { t: "Our First", d: "3/12/2026", b: `From the unforgettable moments to the small, cute things we do. You were my firsts in so many things, and to a guy the girl he has his firsts with always holds a special place in his heart no matter what.
+
+The first time we called was on 28/12/2026 I remember u talked a lot and I was just sitting there listening to u. Our first alone call was on 2/1/2026 I remember this call we had so much fun, was the time I started actually talking and this day I realized that ur different than every other girl I know or will know ever. The first time we went out was with tala on 22/1/2026 I remember this day like the back of my hand , we had so much chemistry between us , we didn’t stop talking all day and all night that day, remember the smile on my face going home that day. The first time we went out together alone was on 13/2/2026 that day is our anniversary the day we chose each other only. On 1/07/2026 was the first time I bought u flowers I remember 3 months before that I promised u that ill be the first guy who buys u flowers after ur dad. On 16/09/2026 we had our first kiss , I couldn’t stop thinking about this moment nor this day since felt like a dream of no other . On 18/09/2026 , we had our first actual date I loved that day from the first second in the metro to me leaving at night . To many more firsts and never ending days of us having fun together.` },
+
+  { t: "Our calls", d: "4/12/2026", b: `I always loved our calls, from day 1 btw . Since that day I always wait for night to call or hear ur voice, the “heyyyy” and “heyy Baby” make my day so much better and way lighter . even if I don’t show it. I love your warm southing voice whenever im upset or having a really long day.
+
+Each and every call we had holds a special place in my heart , and stays as a memory in my brain I cant forget.` },
+
+  { t: "Star in Arabic", d: "5/12/2026", b: `I always loved the way you talk in Arabic, its cute in some way I can’t explain.
+
+The “احبكك, “وحشتني”, “keda keda” and akeed. I always love hearing u talk Arabic. And specially the language I use. And yes, yes, you know how to talk Arabic, A star in Arabic and all, Whatever, I Guess.` },
+
+  { t: "Our Inside Jokes", d: "6/12/2026", b: `I LOVE , LOVE , our inside jokes. From day one I had a list of all our inside jokes . idk why I always think of them a lot , and always love reading the list.
+
+• flirting
+• clicking fast
+• The call
+• Remember the dentist
+• stairing
+• sweet
+• sleeping on call
+• ice cream
+• standing infront of me when tala went to the shop
+• the special shop
+• the jacket + perfume
+• questions
+• how we started talking
+• lip gloss flavors
+• widget
+• Vlogs
+• streaks
+• keda keda
+• deadass deadass
+• ya3ny
+• calls for hours
+• Trust
+• influenced w khalas
+• the monkey
+• cars
+• your the doctor
+• other doctor
+• dr,mrs, polition
+• ill send a message to someone
+• my dentist
+• bear beef
+• astakhforolah bro
+• hungrayy
+• “miss your dumbass” “miss your hot ass”
+• awy? awyawy awy
+• love you to the moon and back and across the whole universe
+
+Read them all, literally every single one of them` },
+
+  { t: "Photos and TikToks", d: "7/12/2026", b: `Whenever u post or send me any cute tiktok or pic you take I always sit and gaze. I watch the pic or the tiktok more and more and even go back and see it days later. Always sit and admire You and think how cute u are and how you are mine .` },
+
+  { t: "Your Scent", d: "8/12/2026", b: `Since the moment I met u I always loved the way you smell , not going to lie it made me addicted to it like literally. When you wore my jacket the first time I kept walking around smelling it and couldn’t stop. When ever u hug me i always smell like u and keep smelling myself . before I left last time u sprayed me with your perfume and my grandma kept asking me who were you with and what was I doing and my uncles too. Your scent attracts me so much in a way that makes my head turn around , literally.` },
+
+  { t: "Food", d: "9/12/2026", b: `Can I just say one of the most things I love abt us is that we practically eat the same food , we love trying new things even if it’s a flipping insect we’d try 3ady , also thought that this brings us closer together idk why , maybe because all the people around u are picky eaters idk, except judge ofc this girl eats anything. Couldn’t stop thinking abt the tiramisu and the chocolate muss we had the other day ngl it was sooo good. Remind next u you come here we go there just for desert literally.` },
+
+  { t: "Good Influence", d: "10/12/2026", b: `Ever since I knew you somehow I became better in lots of things , uni , life , with my parents , you taught me patience and how I can wait if I want something . U made me start building my future from now , always eager to work and work , have sleepless nights to reach my goals. Its something about you that makes me feel this ways idk what , bas I like it and I like hearing u say that you are proud of me . I always like to prove to you that I can and that I’m a man who you can depend on no matter what and when you need me you can find me whenever.` },
+
+  { t: "Important dates", d: "11/12/2026", b: `Whenever something special happens between us I instantly remember the day and date of this event no matter how small it is it sticks in my head instantly, idk why nor how but I really do like keeping those in my mind. I said some of those in another letter but what the hell, it’s for u anyways so who cares. The first time we ever called was 28/12/2025, We added each other on Instagram and snapchat on 31st December (You asked me for both), We added each other on TikTok 12th January, The first time we met was 22nd January, The 5A outing 11th February, The first time we went out alone was 13th February we had our first hug that day and first time I kissed you on your forehead and cheek and first time you kissed me on my cheek, first time You cried with me on call was in march. Our first kiss was on 16th September, first time we cried together was on 18th September first time I met your mom was on 17th September. So that’s all and I hope we can have our first Christmas together and first year together soon ISA` },
+
+  { t: "What we passed through together", d: "12/12/2026", b: `We knew each other for a year now, we don’t live in the same country yes but I can say somehow we passed a lot together, The bad and good times , the tough and fun days , days with no contact and days with lots of talking and couldn’t hangup the phone , somehow we always find a way to each other. Its funny that we cant treat each other as friends , it just doesn’t feel right ,feels like something is missing. Not going to lie , I cant call u my friend , you are a person who was there for me in every sing fall out in this year , I ended everyday with your text or your voice, the only person I like hearing their problems and listen to them talk, only person I take their opinion and your opinion to me actually matters. Only person who I can trust to hold me if I fall or become weak no matter anything. You’re the only person who saw the purest character and purest love I could ever give to someone and saw my weak side , my hands are shaking righting this, anyways and most vulnerable side of me, and to me this is a really big thing because I never showed this side of me to anyone, you know things about me that effects my life my parents don’t even know about. That’s my why.` },
+
+  { t: "Songs that remind me of u", d: "13/12/2026", b: `There are so many songs that remind me of u that You wont even get in mind. idk why they do but whenever I listen to any of them I instantly hear your voice and start imagining you.
+
+• Sweater weather – The Neighborhood (https://www.youtube.com/watch?v=SNdRMSPCfMY)
+• I Wanna be Yours (https://www.youtube.com/watch?v=zilnaVEwNZs)
+• American wedding (https://www.youtube.com/watch?v=xQ6TZGc-IHU)
+• 505 (https://www.youtube.com/watch?v=iTIoo438brM)
+• Love song (https://www.youtube.com/watch?v=ONkFzWXi6so)
+• Apocalypse (https://www.youtube.com/watch?v=sElE_BfQ67s)
+• Layla (https://www.youtube.com/watch?v=QoVd8rOnzyw)
+• The morning (https://www.youtube.com/watch?v=5TAko3RH0bk)
+• Some of your love (https://i.ytimg.com/vi/i2OJUQZuUWI/hqdefault.jpg)
+• Waves (https://www.youtube.com/watch?v=04QPxKOaDco)
+• Never loose me (https://www.youtube.com/watch?v=P8Am-QTUQes)
+• Reflections (https://www.youtube.com/watch?v=x47TgeRJtH0)
+• Q U E V A S H A C E R H O Y ? (https://youtu.be/oD9rgl6kgWA)` },
+
+  { t: "Thursday", d: "14/12/2026", b: `If I can right a book for that day alone with all the details I would’ve done it. That day has been a memory stuck in my head ever since , you were so hot that day , felt like a dream. Besides that , you looked so cute that day , I didn’t tell you that before but something happened when you were in the salon, when I was waiting outside one of the guys working there asked me if I was waiting for my girlfriend , and I told yes he said you love her so much to wait that long , I told yeah I do no one would do this unless its for a girl he loves, Then you came out looking so good , with a really cute smile on your face, somehow that day the weather was nice they days before and after weren’t it. I remember we were walking around before we went to the restaurant and I was holding your hand , my heart kept racing so fast idk why , this always happens whenever I come near you, I think I get shy or nervous idk. when we went to the restaurant I was crossing something off my bucket list , taking a hot girl to a nice restaurant in Zamalek , and she also my girlfriend, that was something and whenever you fed me it was so cute.` },
+
+  { t: "Memories", d: "15/12/2026", b: `Whenever I have a memory with you it get stuck in my head and somehow keeps repeating in my head for a long time , anytime I sit alone and think of you all the memories just keep flashing in my mind , I think my head treats those memories in such a special way that I couldn’t forget any of them and I keep thinking of them , I hope we keep making more and more memories .` }
+];
+LETTERS.push({ t: "How I know You", d: "16/12/2026", b: `I can say that I know you so well by now, I know that when You eat mid eating you feel sick and like play with food in the plate and just stop talking, ik you mark people by specific flowers they bought you before ,every person has a special flower you like from. You have 3 laughs a loud one when You are  with your friends , a soft one with me and like a small one when smth is funny but your scared of embarrassment . Ik that you cant multy task for shit ,when someone gives you more than one thing or lots of people talk to you at the same time your mind closes and you just zone out. Ik you cant sit on a chair normally you have to find a good spot in the chair and sit in a specific way to be comfortable. Ik you always love listening to songs in your day and whenyour day doesn’t have any music your day isn’t complete and get out of mood. Ik that you love reading but don’t have time to read but always take abook with you anywhere youll sit for a longtime even if you wont read it its still with you . Ik if someone is fihghting with you , you will just leave them mid convo cause you couldn’t handle it anymore. You always give a no risk no fun when it comes to something crazy but if it means youll have fun so what the hell . you love buying lots of things even if you wont use them but you say I might use this in future so why not. Ik You love winter because the vibe the cold and Christmas , but you only like summer for the water and you don’t study. Ik when you don’t hear smth you say HUH? And if you don’t hear it or understand it many times in a row you just smile or laugh a small laugh and just pass it. Ik that your day cant be complete without sitting with fi, susu and judge also calling your dad. Ik whenever your sad and start crying you sit in your room scroll over your phone on TikTok and don’t reply to anyone or just cover yourself and sleep. Ik you overthink a lot but you don’t like to say or show it. Ik you hate to look weak or independent. Ik lots of more other things but will tell them to you later most of what I said isn’t even deep or anything , but I always try to notice your details, and everything about you.` });
+LETTERS.push({ t: "Your Hug", d: "17/12/2026", b: `Whenever you hug me my head instantly rushes , this moment is the only moment I feel like I don’t have to take care of something or someone , im in safe hands that loves me for me and doesn’t want anything from me except to be beside her , I feel like I never want to let go , my heart pumps so fast , my head calms down , my muscles relax and I justy feel your soft arms around me and nothing else but them. Literally makes me addicted.` });
+LETTERS.push({ t: "What happened after the Breakup", d: "18/12/2026", b: `After that day , and the huge amount of regret I felt for calling you , I started thinking that this might’ve happened for the better , both of us were at our lowest , we were numb , upset , angry , mad , we couldn’t feel each other nor talk to each other , we only wanted whats in our heads and that’s it , we dint consider the other person . I only lie the first couple of days were hard then I started accepting everything , I started thinking from your point of you , and from an outer prespective and how I wasn’t the best for you , and how you were just stressed and stimulated and I stressed u even more , and how I wasn’t a man and being shitty , because I failed in my role as my man , cause I couldn’t give you the mental relaxation and well being you wanted ,and to me that’s something really upsetting I couldn’t pass it . And how me and you changed due to stress and overstimulation. Then started working on myself this passed month and how I regulate my feelings and how I shouldn’t be emotional and all , and ive been having fun and wallah nothing changed my mood all month. Even righting this didn’t affect my mood and like this day last month we broke up just realized. Anyways , weird to say im glad that this happened for both of us to think everything through. Oh, and the amount of lying I’ve been doing to everyone including my mom is crazy. Ill still love you, even if we decide there will be no contact.` });
+LETTERS.push({ t: "A Promise", d: "19/12/2026", b: `I want to keep a promise to you , no matter how hard are the days , no matter what happens between us , no matter how much the distance increases , no matter the difference in time zones.
+Ill always find a way to reach you , ill always love you no matter what.` });
+LETTERS.push({ t: "My why", d: "20/12/2026", b: `You Always ask me why I love you that much , and why I didn’t leave until now , I simply don’t have a direct explanation to this but all I can say is that I always want to be beside you , I love your voice , love your smile , your body , how you dress , your cute smerk , your red nose , how you talk to me, how you look at me , how your always there for me , my relationship with your sisters . How we knew each other , the chemistry between us.
+
+That’s my why…` });
+LETTERS.push({ t: "Nervous", d: "21/12/2026", b: `Something I don’t get is why do I still get nervous around you ,whenever I hold your hand , when ever I hug you , kiss you or even just stand next to you ,its weird , I start getting abit sweaty my head feels light, and my heart keeps pumping so fast. It’s a weird feeling but I like it , only feel it around you. Idk why. And when you look at me a specific look , I start talking fast and get words mixed up , messes with my head too damn much.` });
+LETTERS.push({ t: "Your voice", d: "22/12/2026", b: `Everyday I sit and wonder why does your voice always makes me calm , makes me want you In my life more and more . Everyday I love ending it with your goodnights , love to start it with your good mornings . Love hearing it when your excited , relaxed or even angry at me. Something about it has an impact on me , its warm , southing and relaxing somehow , I cant explain it . Every time we text I imagine you actually talking to me not reading , and I imagine your voice with the excitement , the sadness , the crying everything , I think that’s why I realize when every smth is up idk . But wallah I love it so damn much . Its cute.Locked in my head.` });
+LETTERS.push({ t: "Why I miss u", d: "23/12/2026", b: `Every day passes by when we aren’t physically together I miss you more and more. You managed to make everything around me remind me of you. Your hair tie on my hand , the keychain on my keys , the perfume I wear , my favorite shirts, my phones whole phone , songs, McDonalds, TikTok , Kanye west, the color pink , flowers , a whole area literally , my Instagram is all about Qatar. When I say I’m constantly thinking of you I’m not kidding. Always miss your scent, your hugs . when ever I’m around you only I get a special home feeling I cant explain , but I only feel it around you , even if we aren’t together , if you are in Egypt only I feel it. The thrill and excitement I feel when ever we are together is something else literally. Makes you leaving so hard and upsetting.` });
+LETTERS.push({ t: "Fireworks", d: "24/12/2026", b: `Something about the colors of fireworks always remind me of you . Every time I hear the sound of fireworks I run to the balcony and just sit and stair at the colors. They remind me of your glairing eyes , I always think of one scenario , us beside water somewhere watching the fireworks together and we are happy , just happy. Ik ik its weird but cute. Will try to pull this off one day , idk how , when , or even if I can , but I will.` });
+LETTERS.push({ t: "Thank you", d: "25/12/2026", b: `For this letter, Id like to thank you for everything. The person you made out of me , how you bought back my smile, how you taught me to be patient, how you stayed with me on call whenever I’m upset , how you make me feel loved and appreciated, how you embrace the man I am. Thsnk you for always standing beside me in the hard times and easy times . I don’t know how to thank you and cant tell you how much everything means to me.` });
+LETTERS.push({ t: "How You Inspire Me", d: "26/12/2026", b: `Since day 1 I met you I always thought everything you do is pretty impressive, form shooting to, debate, to Spanish , the radio , horse riding , the world cup volunteering , your grades , relationships with teachers. Literally everything. I always look up to you in so much , that’s why I always try and try ,and come to show you and try to prove to u that im worthy of having you , I always try to impress you somehow like you impress me. You make me proud so damn much. Cant wait to see you in the piano concert , I know you’ll crush it. I want always to be by your side whenever you succeed in something , and I want you to be by my side too .` });
+LETTERS.push({ t: "This year", d: "27/12/2026", b: `From day 1 of this year , its been about you and only you . My mind couldn’t possibly think of another person . The only girl I see that deserves every single part of me and every single thing I do , no matter how small or crazy it is , you deserve it all. For the past few years no year has past me without me being numb or depressed except this year I can say the amount of times of me being happy is way more than me being upset elhamdolleellah , and im not saying you’re the reason but your part of it . you maek my ass happy everyday .` });
+LETTERS.push({ t: "The day we met", d: "28/12/2026", b: `Like this day last year we met . Every time I think of that day I laugh so damn hard. I remember every single detail. Tala was texting me and calling other guys and she laughed so hard and decided to pee all over the bed , and you decide oh well lets vlog to yassin , and the we called. And met the most interesting person on the planet. I remember I was so upset that day left the call so happy . the call was 4 hrs long of you talking and im listening and a week later after tala left I finally loosend up and started talking. We instantly clicked after . We had so much chemistry as if we knew each other since our childhood . And the fact that we were in the same area in talas bday and we didn’t know each other , lived in the same area in the past and I work in the same place , has been always crazy and undefined to me. That day I couldn’t forget. And couldn’t thank god enough to make me meet you .` });
+LETTERS.push({ t: "My priority", d: "29/12/2026", b: `Ive always thought that no one can top up your importance in my life , thats why i always put you on top of my list . Will always prioritize you over anything and anyone , you always ask why i do this , not gonna lie idk the answer to this , you can say i love you to a point were i cant do other wise , you can say im trying be there for you no matter what idk walahy. But all ik is that your worth it . I always like to spend time with you , thats why i leave my friends and go back home to call you , thats why in text you while im out. Thats why sometimes i call you out of the blue to only hear your voice.` });
+LETTERS.push({ t: "Short, simple and to the point", d: "30/12/2026", b: `I love you , want you to be by my side and never want to loose u no matter what.` });
+LETTERS.push({ t: "The Last letter", d: "31/12/2026", b: `For 30 letters ive been writing every word that can come In my mind that has to do with you and how I love and adore u. During this period I’ve been imagining saying this to you not writing it.For the past year we went through our ups and downs , our goods and bads . but I literally could never stop loving you. Your are the one , you are everything I never knew I always wanted and idk wtf that even means. All ik is that I love you , and will still chase after you . I want to be beside you and you beside me in the good and the bad , want to successed with you by my side so damn much. I’ve been thinking a lot about you the past month. I miss your laugh , your smile , the way you flick me on my head and tell me you’re an idiot. I miss your voice talking to me , or even being upset at me . honestly I cant call you my ex. And I cant unsee you as my girlfriend. You’ve been the best thing that happened to me . every memory , every place we went everything just is ingraved in my mind. Its funny you always said that you like the 6 days movie,  we met this year 6 days only , that’s a coincidence. I miss u. im not the best writer , so sorry for any spelling mistakes or anything.` });
+// Fill the remaining days with placeholders until you add the real letters
+for (let i = LETTERS.length; i < 31; i++) {
+  LETTERS.push({ t: "Letter " + (i + 1), d: "", b: "This letter isn’t written yet. Replace this text in the LETTERS list." });
+}
+
+/* ============ ENVELOPE GRID ============ */
+const DECOS = ["🎄","⭐","❄️","🎁","🔔","🦌","🍬","🕯️","⛄","🧦"];
+const grid = document.getElementById("grid");
+LETTERS.forEach((L, i) => {
+  const btn = document.createElement("button");
+  btn.className = "env";
+  btn.setAttribute("aria-label", "Open day " + (i + 1));
+  btn.innerHTML = '<div class="body"></div><div class="flap"></div><div class="deco"></div><div class="label"></div>';
+  btn.querySelector(".deco").textContent = DECOS[i % DECOS.length];
+  btn.querySelector(".label").textContent = "Day " + (i + 1);
+  btn.addEventListener("click", () => openEnvelope(i, btn));
+  grid.appendChild(btn);
+});
+
+/* ============ OPEN SEQUENCE ============ */
+let busy = false;
+function openEnvelope(i, btn) {
+  if (busy) return;
+  busy = true;
+  btn.classList.add("opened");
+  setTimeout(() => showLetter(i, btn), 500);
+}
+
+function showLetter(i, btn) {
+  const L = LETTERS[i];
+  document.getElementById("ltitle").textContent = "Day " + (i + 1) + ": " + L.t;
+  document.getElementById("ldate").textContent = L.d;
+  const box = document.getElementById("ltext");
+  box.textContent = "";
+  L.b.split("\n").forEach(line => {
+    const m = line.match(/^•\s*(.+?)\s*\((https?:\/\/[^\s)]+)\)\s*$/);
+    if (!m) { box.appendChild(document.createTextNode(line + "\n")); return; }
+    const title = m[1], url = m[2];
+    const id = (url.match(/[?&]v=([\w-]+)/) || url.match(/youtu\.be\/([\w-]+)/) || url.match(/ytimg\.com\/vi\/([\w-]+)/) || [])[1];
+    const a = document.createElement("a");
+    a.href = url; a.target = "_blank"; a.rel = "noopener"; a.className = "song";
+    if (id) {
+      const img = document.createElement("img");
+      img.src = "https://img.youtube.com/vi/" + id + "/hqdefault.jpg";
+      img.alt = title;
+      a.appendChild(img);
+    }
+    const cap = document.createElement("span");
+    cap.textContent = title;
+    a.appendChild(cap);
+    box.appendChild(a);
+  });
+  document.getElementById("modal").classList.add("show");
+  document.getElementById("close").focus();
+  busy = false;
+}
+
+document.getElementById("close").addEventListener("click", closeModal);
+document.getElementById("modal").addEventListener("click", e => { if (e.target.id === "modal") closeModal(); });
+document.addEventListener("keydown", e => { if (e.key === "Escape") closeModal(); });
+function closeModal() {
+  document.getElementById("modal").classList.remove("show");
+  document.querySelectorAll(".env.opened").forEach(el => {});
+}
+
+/* Christmas burst: ornaments and sparkles fly out, then the flash */
+const fx = document.getElementById("fx");
+const fctx = fx.getContext("2d");
+function resize() {
+  fx.width = innerWidth; fx.height = innerHeight;
+  snow.width = innerWidth; snow.height = innerHeight;
+}
+let particles = [];
+function celebrate(done) {
+  const flash = document.getElementById("flash");
+  flash.classList.remove("go"); void flash.offsetWidth; flash.classList.add("go");
+  const cx = innerWidth / 2, cy = innerHeight / 2;
+  const emojis = ["💖","🌹","❤️","✨","🎄","🕯️","💌"];
+  for (let k = 0; k < 70; k++) {
+    const a = Math.random() * Math.PI * 2, s = 4 + Math.random() * 9;
+    particles.push({
+      x: cx, y: cy, vx: Math.cos(a) * s, vy: Math.sin(a) * s - 4,
+      kind: "emoji", ch: emojis[k % emojis.length], size: 18 + Math.random() * 14,
+      life: 1, rot: Math.random() * 6, vr: (Math.random() - .5) * .3
+    });
+  }
+  for (let k = 0; k < 90; k++) {
+    const a = Math.random() * Math.PI * 2, s = 2 + Math.random() * 7;
+    particles.push({
+      x: cx, y: cy, vx: Math.cos(a) * s, vy: Math.sin(a) * s,
+      kind: "spark", color: ["#f2c14e","#ff5a5a","#7dffb0","#ffffff"][k % 4],
+      life: 1, size: 2 + Math.random() * 3
+    });
+  }
+  const start = performance.now();
+  (function frame(now) {
+    fctx.clearRect(0, 0, fx.width, fx.height);
+    particles.forEach(p => {
+      p.x += p.vx; p.y += p.vy; p.vy += .18; p.vx *= .985;
+      p.life -= p.kind === "spark" ? .025 : .014;
+      if (p.kind === "emoji") {
+        p.rot += p.vr;
+        fctx.save(); fctx.globalAlpha = Math.max(p.life, 0);
+        fctx.translate(p.x, p.y); fctx.rotate(p.rot);
+        fctx.font = p.size + "px serif"; fctx.textAlign = "center"; fctx.textBaseline = "middle";
+        fctx.fillText(p.ch, 0, 0); fctx.restore();
+      } else {
+        fctx.globalAlpha = Math.max(p.life, 0);
+        fctx.fillStyle = p.color; fctx.beginPath();
+        fctx.arc(p.x, p.y, p.size, 0, Math.PI * 2); fctx.fill();
+      }
+    });
+    fctx.globalAlpha = 1;
+    particles = particles.filter(p => p.life > 0);
+    if (now - start < 1500 || particles.length) requestAnimationFrame(frame);
+    else { fctx.clearRect(0, 0, fx.width, fx.height); done(); }
+  })(start);
+}
+
+/* ============ SNOW BACKGROUND ============ */
+const snow = document.getElementById("snow");
+const sctx = snow.getContext("2d");
+const flakes = Array.from({ length: 90 }, () => ({
+  x: Math.random() * innerWidth, y: Math.random() * innerHeight,
+  r: 1 + Math.random() * 3, d: .5 + Math.random() * 1.2, s: Math.random() * Math.PI * 2
+}));
+function drawSnow() {
+  sctx.clearRect(0, 0, snow.width, snow.height);
+  sctx.fillStyle = "rgba(255,255,255,.85)";
+  flakes.forEach(f => {
+    f.s += .01; f.y += f.d; f.x += Math.sin(f.s) * .5;
+    if (f.y > snow.height) { f.y = -5; f.x = Math.random() * snow.width; }
+    sctx.beginPath(); sctx.arc(f.x, f.y, f.r, 0, Math.PI * 2); sctx.fill();
+  });
+  requestAnimationFrame(drawSnow);
+}
+window.addEventListener("resize", resize);
+resize();
+drawSnow();
+</script>
+</body>
+</html>
